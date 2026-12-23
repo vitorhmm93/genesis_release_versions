@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Genesis — Controle por Gestos | VH Ink.</title>
+  <meta name="description" content="Controle rolagem, janelas em múltiplos monitores e vídeos usando apenas gestos das mãos pela webcam — com processamento 100% local e integração nativa com a Alexa." />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=JE48daPgie5e9zOVmvtl3_JDLELopkXyu9NYndTgjxyJGmFwAh1wBRkIKpPzZ4AMiGVr2plEE0EwsmCgSIYajGtKqvUL-DWh7BrPbLFxbZE0uZHpwvTOvUl2z_67fN9s7TkSaKupVtfGcPIjLIE5nfiIVmtEHDHANWA5gjaRevdNj0f-7q_HemkfwyaqjtIIHVelvrOD4OgwltKjHpa5Daa8RsXquOSLJrMcLA5HGSLxtQ8_XIgwKuS1uaePU1lM9zmcy00RAnS-ePLmyzoLPoPnQOgL4WDoqcCkdJiYkbqi2WJZwH62WtQh9vWMnsgQ" charset="UTF-8"></script><style>
+    :root {
+      --bg-deep: #0b0f16;
+      --bg-surface: #121824;
+      --bg-card: #161e2c;
+      --bg-card-hover: #1b2638;
+      --border: rgba(148, 175, 209, 0.16);
+      --border-accent: rgba(0, 229, 255, 0.42);
+      --text-main: #edf3fb;
+      --text-muted: #9aa9be;
+      --text-soft: #6f8098;
+      --cyan: #00e5ff;
+      --cyan-dim: #00b8d4;
+      --cyan-glow: rgba(0, 229, 255, 0.18);
+      --silver-grad: linear-gradient(135deg, #ffffff 0%, #c8d6e5 55%, #8fa3b8 100%);
+      --titanium-grad: linear-gradient(145deg, #1b2434 0%, #101621 100%);
+      --success: #2ee59d;
+      --warning: #ffb84d;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --max-w: 1120px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(0, 229, 255, 0.08), transparent 36%),
+        radial-gradient(circle at 84% 22%, rgba(0, 140, 255, 0.07), transparent 40%),
+        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { width: 100%; max-width: var(--max-w); margin: 0 auto; padding: 0 22px; }
+
+    /* Top Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 15, 22, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo-wrap {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-logo-wrap img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.28));
+    }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+    .brand-name {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.1em;
+      background: var(--silver-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--cyan);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    nav a:hover { color: var(--cyan); transition: color .2s; }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .lang-btn.active {
+      background: var(--cyan);
+      color: #061018;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.96rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan) 0%, #00a8cc 100%);
+      color: #05111a;
+      box-shadow: 0 8px 28px rgba(0, 229, 255, 0.28);
+    }
+    .btn-primary:hover {
+      box-shadow: 0 12px 34px rgba(0, 229, 255, 0.42);
+      transform: translateY(-2px);
+    }
+    .btn-secondary {
+      background: rgba(22, 30, 44, 0.9);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      border-color: var(--border-accent);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+    .btn-sm { padding: 8px 14px; font-size: 0.84rem; border-radius: var(--radius-sm); }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 64px;
+      position: relative;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(0, 229, 255, 0.09);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      color: var(--cyan);
+    }
+    .pill-muted {
+      background: rgba(154, 169, 190, 0.08);
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+      line-height: 1.12;
+      letter-spacing: 0.03em;
+      margin-bottom: 18px;
+      background: var(--silver-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--cyan), #72f4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-lead {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 590px;
+      margin-bottom: 28px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .download-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.83rem;
+      color: var(--text-soft);
+      align-items: center;
+    }
+    .download-meta code {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.04);
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    /* Hero Emblem Card */
+    .hero-visual {
+      background: var(--titanium-grad);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 34px 28px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .hero-visual::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 24px;
+      padding: 1px;
+      background: linear-gradient(145deg, rgba(0,229,255,0.45), transparent 45%, rgba(255,255,255,0.12));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .hero-emblem {
+      width: 196px;
+      height: 196px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-emblem img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 24px rgba(0, 229, 255, 0.25));
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .stat-box strong {
+      display: block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.05rem;
+      color: var(--cyan);
+    }
+    .stat-box span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Sections */
+    section { padding: 62px 0; }
+    .section-head {
+      margin-bottom: 34px;
+      max-width: 720px;
+    }
+    .section-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.45rem, 2.5vw, 2rem);
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+    .section-desc { color: var(--text-muted); font-size: 0.98rem; }
+
+    /* Cards & Grids */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-gestures { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      transition: border-color .2s, transform .2s, background .2s;
+    }
+    .card:hover {
+      border-color: var(--border-accent);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    /* Install Steps */
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      color: var(--cyan);
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .card h3 {
+      font-size: 1.02rem;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+    .card p {
+      font-size: 0.91rem;
+      color: var(--text-muted);
+    }
+    .note-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 184, 77, 0.08);
+      border: 1px solid rgba(255, 184, 77, 0.25);
+      font-size: 0.82rem;
+      color: #ffd699;
+    }
+    .tip-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 229, 255, 0.07);
+      border-left: 3px solid var(--cyan);
+      font-size: 0.83rem;
+      color: #c9f7ff;
+    }
+
+    /* Gesture Card */
+    .gesture-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+    .gesture-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: var(--cyan);
+      border: 1px solid var(--border);
+    }
+    .gesture-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    /* Feature Banner (Alexa + Shortcut + Sensitivity) */
+    .extras-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 22px;
+    }
+    .extra-card {
+      background: linear-gradient(145deg, rgba(0,229,255,0.06), rgba(22,30,44,0.95));
+      border: 1px solid rgba(0, 229, 255, 0.24);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+    .extra-card strong {
+      display: block;
+      color: var(--cyan);
+      font-size: 0.94rem;
+      margin-bottom: 6px;
+    }
+    .extra-card p { font-size: 0.87rem; color: var(--text-muted); }
+
+    /* Tech Specs & Security */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .spec-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+    .spec-item h4 {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .spec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      flex-shrink: 0;
+    }
+    .spec-item p { font-size: 0.88rem; color: var(--text-muted); }
+
+    .sha-bar {
+      margin-top: 20px;
+      background: #0d131d;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sha-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .sha-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      word-break: break-all;
+    }
+
+    /* Releases / Changelog */
+    .release-list { display: flex; flex-direction: column; gap: 16px; }
+    .release-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+    }
+    .release-card.latest {
+      border-color: var(--border-accent);
+      box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.12);
+    }
+    .release-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .release-title-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .release-tag {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+    .release-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(46, 229, 157, 0.14);
+      color: var(--success);
+      border: 1px solid rgba(46, 229, 157, 0.32);
+    }
+    .release-date { font-size: 0.83rem; color: var(--text-soft); }
+    .release-body {
+      font-size: 0.91rem;
+      color: var(--text-muted);
+    }
+    .release-body h1, .release-body h2, .release-body h3 {
+      color: var(--text-main);
+      font-size: 0.98rem;
+      margin: 14px 0 6px;
+    }
+    .release-body ul { padding-left: 20px; margin: 6px 0 10px; }
+    .release-body li { margin-bottom: 5px; }
+    .release-body code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      background: rgba(255,255,255,0.06);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #c9f7ff;
+    }
+    .release-body hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 12px 0;
+    }
+
+    /* Feedback CTA */
+    .feedback-banner {
+      background: linear-gradient(135deg, #131c2b 0%, #0e2230 100%);
+      border: 1px solid var(--border-accent);
+      border-radius: 22px;
+      padding: 38px 34px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .feedback-banner h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+    }
+    .feedback-banner p {
+      color: var(--text-muted);
+      max-width: 600px;
+      font-size: 0.96rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      margin-top: 20px;
+      color: var(--text-soft);
+      font-size: 0.85rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid, .grid-3, .grid-2, .spec-grid, .extras-strip { grid-template-columns: 1fr; }
+      nav { display: none; }
+      .hero { padding-top: 46px; }
+      .feedback-banner { padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <div class="brand-logo-wrap">
+          <img src="logo.png" alt="Logo Genesis" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg style="display:none; width:40px; height:40px;" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <polygon points="50,4 92,27 92,73 50,96 8,73 8,27" fill="#16202e" stroke="#00e5ff" stroke-width="4"/>
+            <circle cx="50" cy="58" r="9" fill="#00e5ff"/>
+            <path d="M50 49V24M38 52V28M62 52V28M28 58V40M72 56V36" stroke="#dbe7f5" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">GENESIS</span>
+          <span class="brand-sub">by VH Ink.</span>
+        </div>
+      </a>
+
+      <nav>
+        <a href="#instalacao" data-i18n="nav_install">Instalação</a>
+        <a href="#gestos" data-i18n="nav_gestures">10 Gestos</a>
+        <a href="#arquitetura" data-i18n="nav_tech">Privacidade &amp; TI</a>
+        <a href="#versoes" data-i18n="nav_releases">Versões</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Idioma">
+          <button class="lang-btn active" id="btn-pt" onclick="setLang('pt')">PT</button>
+          <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
+        <a id="nav-feedback-btn" href="#feedback" class="btn btn-secondary btn-sm" data-i18n="nav_feedback">Feedback</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="badge-row">
+            <span class="pill"><span class="dot-live"></span> <span id="hero-version-pill">v1.0.6 • Embaixadores</span></span>
+            <span class="pill pill-muted" data-i18n="hero_pill_local">Windows 11 • 100% Local</span>
+          </div>
+
+          <h1 data-i18n="hero_title">Controle seu PC com <span>gestos naturais</span> pela webcam.</h1>
+          <p class="hero-lead" data-i18n="hero_lead">
+            Role páginas, atravesse múltiplos monitores e controle vídeos em tela cheia sem tocar no mouse — com processamento 100% local no seu computador e comando de voz nativo com a Alexa.
+          </p>
+
+          <div class="hero-cta">
+            <a id="main-download-btn" href="https://github.com/vitorhmm93/genesis_release_versions/releases/latest" class="btn btn-primary" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span id="main-download-label">Baixar Genesis (v1.0.6)</span>
+            </a>
+            <a id="hero-feedback-btn" href="#feedback" class="btn btn-secondary" data-i18n="hero_feedback">
+              Enviar Feedback
+            </a>
+          </div>
+
+          <div class="download-meta">
+            <span id="meta-filename"><code>Genesis_Setup_v1.0.6.exe</code></span>
+            <span id="meta-size" data-i18n="meta_loading">Verificando versão no GitHub...</span>
+            <span data-i18n="meta_noadmin">Sem permissão de Administrador</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-emblem">
+            <img src="logo.png" alt="Emblema Genesis VH Ink." onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <svg style="display:none; width:168px; height:168px;" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <polygon points="60,5 110,33 110,87 60,115 10,87 10,33" fill="#121a26" stroke="#00e5ff" stroke-width="3.5"/>
+              <circle cx="60" cy="70" r="11" fill="#00e5ff"/>
+              <path d="M60 58V28M46 62V33M74 62V33M34 70V48M86 68V44" stroke="#e4eef9" stroke-width="6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div style="font-family:'Orbitron',sans-serif; font-weight:700; letter-spacing:0.12em; font-size:1.15rem;">GENESIS</div>
+          <div style="font-size:0.84rem; color:var(--cyan); margin-top:2px;" data-i18n="visual_subtitle">Controle por Gestos • VH Ink.</div>
+
+          <div class="hero-stats">
+            <div class="stat-box">
+              <strong>10</strong>
+              <span data-i18n="stat_gestures">Gestos calibrados</span>
+            </div>
+            <div class="stat-box">
+              <strong>0%</strong>
+              <span data-i18n="stat_cloud">Vídeo na nuvem</span>
+            </div>
+            <div class="stat-box">
+              <strong>Alexa</strong>
+              <span data-i18n="stat_alexa">Rede local</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GUIA RAPIDO DE INSTALACAO -->
+    <section id="instalacao">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="inst_kicker">Primeiros passos</div>
+          <h2 class="section-title" data-i18n="inst_title">Instalação simples em 3 passos</h2>
+          <p class="section-desc" data-i18n="inst_desc">
+            O instalador é leve, limpo e não exige senha de Administrador. Como esta é uma versão de testes para embaixadores, dois avisos padrão do Windows são esperados na primeira abertura.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="step-num">1</div>
+            <h3 data-i18n="inst_s1_t">Baixe e abra o instalador</h3>
+            <p data-i18n="inst_s1_p">Clique no botão principal no topo para baixar o instalador direto do GitHub oficial e dê dois cliques no arquivo <code>.exe</code>. Escolha Português ou Inglês e avance.</p>
+          </div>
+
+          <div class="card">
+            <div class="step-num">2</div>
+            <h3 data-i18n="inst_s2_t">Libere o aviso do Windows</h3>
+            <p data-i18n="inst_s2_p">Por ser um lançamento beta sem certificado comercial pago, o Windows pode mostrar a tela <em>"O Windows protegeu o computador"</em>.</p>
+            <div class="note-box" data-i18n="inst_s2_note">
+              Clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="step-num">3</div>
+            <h3 data-i18n="inst_s3_t">Permita rede privada (Alexa)</h3>
+            <p data-i18n="inst_s3_p">Ao abrir pela primeira vez, o Firewall do Windows pode pedir permissão de rede local para que sua Alexa encontre o Genesis no Wi-Fi.</p>
+            <div class="tip-box" data-i18n="inst_s3_note">
+              Marque <strong>Redes privadas</strong> e clique em <strong>Permitir acesso</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VITRINE DOS 10 GESTOS -->
+    <section id="gestos">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="gest_kicker">Manual resumido</div>
+          <h2 class="section-title" data-i18n="gest_title">10 gestos calibrados para o dia a dia</h2>
+          <p class="section-desc" data-i18n="gest_desc">
+            Todos os gestos contam com manual ilustrado em Português e Inglês dentro do próprio aplicativo (botão Manual de Gestos) e acompanhamento em tempo real na Prévia da Câmera.
+          </p>
+        </div>
+
+        <div class="grid-gestures" id="gestures-grid"></div>
+
+        <div class="extras-strip">
+          <div class="extra-card">
+            <strong data-i18n="extra_alexa_t">Comando de voz com a Alexa</strong>
+            <p data-i18n="extra_alexa_p">Diga <em>"Alexa, descobrir dispositivos"</em> na mesma rede Wi-Fi e controle o app sem nuvem externa: <strong>"Alexa, ligar Genesis"</strong> ou <strong>"Alexa, desligar Genesis"</strong>.</p>
+          </div>
+          <div class="extra-card">
+            <strong data-i18n="extra_sens_t">Sensibilidade da Rolagem</strong>
+            <p data-i18n="extra_sens_p">Barra deslizante em tempo real na tela principal para ajustar a velocidade do Punho Fechado — mais suave para leitura ou mais rápida para páginas longas.</p>
+          </div>
+          <div class="extra-card">
+            <strong data-i18n="extra_key_t">Atalho instantâneo de pausa</strong>
+            <p data-i18n="extra_key_p">Precisa fazer uma reunião ou pausar rapidamente? Aperte <strong>Ctrl + Alt + P</strong> a qualquer momento para suspender ou retomar a câmera.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRANSPARENCIA E ARQUITETURA (TI / DEVS) -->
+    <section id="arquitetura">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="tech_kicker">Transparência técnica</div>
+          <h2 class="section-title" data-i18n="tech_title">Privacidade, segurança e arquitetura</h2>
+          <p class="section-desc" data-i18n="tech_desc">
+            Ficha direta para embaixadores de Infraestrutura de TI, Segurança e Desenvolvimento auditarem como o Genesis opera no Windows 11.
+          </p>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-item">
+            <h4><span class="spec-dot"></span><span data-i18n="spec1_t">Processamento de vídeo 100% local</span></h4>
+            <p data-i18n="spec1_p">A detecção de landmarks das mãos roda localmente via MediaPipe na máquina do usuário. Nenhum frame da webcam, gravação ou telemetria sai do computador.</p>
+          </div>
+          <div class="spec-item">
+            <h4><span class="spec-dot"></span><span data-i18n="spec2_t">Compilação nativa MSVC (sem Admin)</span></h4>
+            <p data-i18n="spec2_p">Binário compilado em modo <code>--standalone</code> com o compilador oficial Microsoft Visual C++ (MSVC). Instala em <code>%LOCALAPPDATA%\Programs\Genesis</code> sem elevação UAC.</p>
+          </div>
+          <div class="spec-item">
+            <h4><span class="spec-dot"></span><span data-i18n="spec3_t">APIs limpas do Windows</span></h4>
+            <p data-i18n="spec3_p">Zero hooks globais de teclado, zero inspeção de processos de terceiros (<code>OpenProcess</code>) e zero sequestro de cursor. Atalho global via <code>RegisterHotKey</code> e comandos via <code>SendInput</code>.</p>
+          </div>
+          <div class="spec-item">
+            <h4><span class="spec-dot"></span><span data-i18n="spec4_t">Integração Alexa estritamente em LAN</span></h4>
+            <p data-i18n="spec4_p">Emulação local de dispositivo via protocolo Hue Bridge Gen 2 + descoberta mDNS na rede local, sem necessidade de skills externas ou servidores na internet.</p>
+          </div>
+        </div>
+
+        <div class="sha-bar">
+          <div>
+            <span class="sha-label" data-i18n="sha_label">Verificação de integridade (SHA-256 da versão atual)</span>
+            <span class="sha-value" id="sha-value">Carregando da Release oficial no GitHub...</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="copy-sha-btn" onclick="copySha()" style="display:none;" data-i18n="sha_copy">Copiar SHA-256</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORICO DE VERSOES (AUTO-SYNC GITHUB RELEASES) -->
+    <section id="versoes">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="rel_kicker">Sincronizado com o GitHub</div>
+          <h2 class="section-title" data-i18n="rel_title">Histórico de versões</h2>
+          <p class="section-desc" data-i18n="rel_desc">
+            Os lançamentos abaixo são carregados automaticamente da aba Releases do repositório oficial da VH Ink., mantendo sempre o instalador mais recente no topo.
+          </p>
+        </div>
+
+        <div class="release-list" id="release-list">
+          <div class="release-card">
+            <p style="color:var(--text-muted);" data-i18n="rel_loading">Carregando histórico de versões direto do GitHub...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEEDBACK DOS EMBAIXADORES -->
+    <section id="feedback">
+      <div class="container">
+        <div class="feedback-banner">
+          <div>
+            <div class="section-kicker" data-i18n="fb_kicker">Programa de Embaixadores</div>
+            <h2 data-i18n="fb_title">Encontrou um bug ou teve uma ideia?</h2>
+            <p data-i18n="fb_desc">
+              Seu relato leva menos de 2 minutos e ajuda diretamente a calibrar a próxima versão do Genesis — seja você usuário do dia a dia ou especialista em TI.
+            </p>
+          </div>
+          <div>
+            <a id="section-feedback-btn" href="#feedback" class="btn btn-primary" target="_blank" rel="noopener" data-i18n="fb_btn">
+              Abrir Formulário de Feedback
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>GENESIS</strong> — <span data-i18n="footer_copy">Controle por Gestos • Desenvolvido por VH Ink. © 2026</span></div>
+      <div>
+        <a href="https://github.com/vitorhmm93/genesis_release_versions/releases" target="_blank" rel="noopener" style="color:var(--cyan);">GitHub Releases ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO RÁPIDA (EDITE APENAS O LINK DO GOOGLE FORMS ABAIXO)
+    // =========================================================================
+    const GITHUB_OWNER = "vitorhmm93";
+    const GITHUB_REPO = "genesis_release_versions";
+    const FEEDBACK_FORM_URL = "https://forms.gle/NY5s6AEEcnQQZSsL9";
+    // =========================================================================
+
+    const GESTURES = {
+      pt: [
+        { num: "01", tag: "Navegação", title: "Punho Fechado — Rolagem", desc: "Mantenha o punho fechado virado para a câmera por ~0,45s até travar (mãozinha verde) e mova para cima ou para baixo para rolar páginas sem disparos acidentais." },
+        { num: "02", tag: "Navegação", title: "Palma Aberta — Freio Rápido", desc: "Mostre uma palma aberta para interromper imediatamente qualquer rolagem em andamento." },
+        { num: "03", tag: "Múltiplos Monitores", title: "Sinal de Rock — Mover Janelas", desc: "Indicador e mindinho levantados em modo contínuo (sem limite de tempo). Empurre para esquerda ou direita para encaixar janelas e atravessar monitores.", tip: "Dica: Segure o Sinal de Rock no canto esquerdo ou direito da câmera para avançar a janela automaticamente tela por tela." },
+        { num: "04", tag: "Janelas", title: "Indicadores Afastando — Maximizar", desc: "Levante os dois dedos indicadores próximos no centro e afaste-os para os lados para maximizar a janela ativa." },
+        { num: "05", tag: "Janelas", title: "Indicadores Aproximando — Desmaximizar", desc: "Com os dois indicadores levantados afastados, aproxime-os lado a lado (sem cruzar) para restaurar a janela ao tamanho original." },
+        { num: "06", tag: "Janelas", title: "Sinal de V — Trocar de Janela", desc: "Indicador e médio abertos em V bem definido (com os outros 3 dedos fechados) para alternar entre aplicativos abertos." },
+        { num: "07", tag: "Navegador", title: "Dedos Cruzados — Trocar de Aba", desc: "Cruze o indicador e o médio para avançar entre abas abertas no navegador ou editor." },
+        { num: "08", tag: "Janelas", title: "Dedos em X — Fechar Janela", desc: "Cruze os dois dedos indicadores formando um X na frente da câmera para fechar a janela em foco." },
+        { num: "09", tag: "Mídia", title: "Oração Abrindo — Entrar em Tela Cheia", desc: "Junte as duas palmas em posição de oração no centro e abra para os lados para colocar vídeos em tela cheia." },
+        { num: "10", tag: "Mídia", title: "Fechar Cortinas — Sair da Tela Cheia", desc: "Abra as duas palmas de frente para a câmera nas laterais e deslize ambas para o centro (como quem fecha cortinas) para sair da tela cheia." }
+      ],
+      en: [
+        { num: "01", tag: "Navigation", title: "Closed Fist — Scroll", desc: "Hold your closed fist facing the camera for ~0.45s until it locks (green hand indicator), then move up or down to scroll cleanly without accidental triggers." },
+        { num: "02", tag: "Navigation", title: "Open Palm — Instant Brake", desc: "Show a single open palm to immediately stop scrolling." },
+        { num: "03", tag: "Multi-Monitor", title: "Rock Sign — Move & Snap Windows", desc: "Index and pinky raised in continuous mode (no timeout). Push left or right to snap windows and move across multiple monitors.", tip: "Tip: Hold the Rock Sign at the left or right edge of the camera view to automatically step the window screen by screen." },
+        { num: "04", tag: "Windows", title: "Index Fingers Apart — Maximize", desc: "Raise both index fingers near the center and spread them apart to maximize the active window." },
+        { num: "05", tag: "Windows", title: "Index Fingers Together — Unmaximize", desc: "Start with both index fingers apart and bring them side by side (without crossing) to restore the window to its previous size." },
+        { num: "06", tag: "Windows", title: "V Sign — Switch Window", desc: "Make a crisp V with index and middle fingers (other 3 fingers folded) to switch between open windows." },
+        { num: "07", tag: "Browser", title: "Crossed Fingers — Switch Tab", desc: "Cross your index and middle fingers to cycle through open tabs." },
+        { num: "08", tag: "Windows", title: "X Fingers — Close Window", desc: "Cross both index fingers into an X in front of the camera to close the focused window." },
+        { num: "09", tag: "Media", title: "Prayer Opening — Enter Fullscreen", desc: "Press both palms together in a prayer pose at the center and open them outward to enter video fullscreen." },
+        { num: "10", tag: "Media", title: "Close Curtains — Exit Fullscreen", desc: "Hold both open palms facing the camera apart and slide them together toward the center like closing curtains to exit fullscreen." }
+      ]
+    };
+
+    const I18N = {
+      pt: {
+        nav_install: "Instalação",
+        nav_gestures: "10 Gestos",
+        nav_tech: "Privacidade & TI",
+        nav_releases: "Versões",
+        nav_feedback: "Feedback",
+        hero_pill_local: "Windows 11 • 100% Local",
+        hero_title: 'Controle seu PC com <span>gestos naturais</span> pela webcam.',
+        hero_lead: "Role páginas, atravesse múltiplos monitores e controle vídeos em tela cheia sem tocar no mouse — com processamento 100% local no seu computador e comando de voz nativo com a Alexa.",
+        hero_feedback: "Enviar Feedback",
+        meta_loading: "Sincronizando com o GitHub...",
+        meta_noadmin: "Sem permissão de Administrador",
+        visual_subtitle: "Controle por Gestos • VH Ink.",
+        stat_gestures: "Gestos calibrados",
+        stat_cloud: "Vídeo na nuvem",
+        stat_alexa: "Rede local",
+        inst_kicker: "Primeiros passos",
+        inst_title: "Instalação simples em 3 passos",
+        inst_desc: "O instalador é leve, limpo e não exige senha de Administrador. Como esta é uma versão de testes para embaixadores, dois avisos padrão do Windows são esperados na primeira abertura.",
+        inst_s1_t: "Baixe e abra o instalador",
+        inst_s1_p: "Clique no botão principal no topo para baixar o instalador direto do GitHub oficial e dê dois cliques no arquivo <code>.exe</code>. Escolha Português ou Inglês e avance.",
+        inst_s2_t: "Libere o aviso do Windows",
+        inst_s2_p: 'Por ser um lançamento beta sem certificado comercial pago, o Windows pode mostrar a tela <em>"O Windows protegeu o computador"</em>.',
+        inst_s2_note: "Clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>.",
+        inst_s3_t: "Permita rede privada (Alexa)",
+        inst_s3_p: "Ao abrir pela primeira vez, o Firewall do Windows pode pedir permissão de rede local para que sua Alexa encontre o Genesis no Wi-Fi.",
+        inst_s3_note: "Marque <strong>Redes privadas</strong> e clique em <strong>Permitir acesso</strong>.",
+        gest_kicker: "Manual resumido",
+        gest_title: "10 gestos calibrados para o dia a dia",
+        gest_desc: "Todos os gestos contam com manual ilustrado em Português e Inglês dentro do próprio aplicativo (botão Manual de Gestos) e acompanhamento em tempo real na Prévia da Câmera.",
+        extra_alexa_t: "Comando de voz com a Alexa",
+        extra_alexa_p: 'Diga <em>"Alexa, descobrir dispositivos"</em> na mesma rede Wi-Fi e controle o app sem nuvem externa: <strong>"Alexa, ligar Genesis"</strong> ou <strong>"Alexa, desligar Genesis"</strong>.',
+        extra_sens_t: "Sensibilidade da Rolagem",
+        extra_sens_p: "Barra deslizante em tempo real na tela principal para ajustar a velocidade do Punho Fechado — mais suave para leitura ou mais rápida para páginas longas.",
+        extra_key_t: "Atalho instantâneo de pausa",
+        extra_key_p: "Precisa fazer uma reunião ou pausar rapidamente? Aperte <strong>Ctrl + Alt + P</strong> a qualquer momento para suspender ou retomar a câmera.",
+        tech_kicker: "Transparência técnica",
+        tech_title: "Privacidade, segurança e arquitetura",
+        tech_desc: "Ficha direta para embaixadores de Infraestrutura de TI, Segurança e Desenvolvimento auditarem como o Genesis opera no Windows 11.",
+        spec1_t: "Processamento de vídeo 100% local",
+        spec1_p: "A detecção de landmarks das mãos roda localmente via MediaPipe na máquina do usuário. Nenhum frame da webcam, gravação ou telemetria sai do computador.",
+        spec2_t: "Compilação nativa MSVC (sem Admin)",
+        spec2_p: "Binário compilado em modo <code>--standalone</code> com o compilador oficial Microsoft Visual C++ (MSVC). Instala em <code>%LOCALAPPDATA%\\Programs\\Genesis</code> sem elevação UAC.",
+        spec3_t: "APIs limpas do Windows",
+        spec3_p: "Zero hooks globais de teclado, zero inspeção de processos de terceiros (<code>OpenProcess</code>) e zero sequestro de cursor. Atalho global via <code>RegisterHotKey</code> e comandos via <code>SendInput</code>.",
+        spec4_t: "Integração Alexa estritamente em LAN",
+        spec4_p: "Emulação local de dispositivo via protocolo Hue Bridge Gen 2 + descoberta mDNS na rede local, sem necessidade de skills externas ou servidores na internet.",
+        sha_label: "Verificação de integridade (SHA-256 da versão atual)",
+        sha_copy: "Copiar SHA-256",
+        sha_copied: "Copiado!",
+        sha_missing: "Disponível na descrição da Release assim que publicado no GitHub.",
+        rel_kicker: "Sincronizado com o GitHub",
+        rel_title: "Histórico de versões",
+        rel_desc: "Os lançamentos abaixo são carregados automaticamente da aba Releases do repositório oficial da VH Ink., mantendo sempre o instalador mais recente no topo.",
+        rel_loading: "Carregando histórico de versões direto do GitHub...",
+        rel_latest: "Versão atual",
+        rel_download: "Baixar instalador",
+        rel_empty: "Nenhuma versão publicada encontrada ainda no repositório. Assim que você publicar a Release v1.0.6 no GitHub, ela aparecerá automaticamente aqui.",
+        fb_kicker: "Programa de Embaixadores",
+        fb_title: "Encontrou um bug ou teve uma ideia?",
+        fb_desc: "Seu relato leva menos de 2 minutos e ajuda diretamente a calibrar a próxima versão do Genesis — seja você usuário do dia a dia ou especialista em TI.",
+        fb_btn: "Abrir Formulário de Feedback",
+        footer_copy: "Controle por Gestos • Desenvolvido por VH Ink. © 2026",
+        dl_prefix: "Baixar Genesis"
+      },
+      en: {
+        nav_install: "Install",
+        nav_gestures: "10 Gestures",
+        nav_tech: "Privacy & IT",
+        nav_releases: "Releases",
+        nav_feedback: "Feedback",
+        hero_pill_local: "Windows 11 • 100% Local",
+        hero_title: 'Control your PC with <span>natural webcam gestures</span>.',
+        hero_lead: "Scroll pages, glide windows across multiple monitors, and toggle fullscreen videos hands-free — with 100% local processing and native local Alexa voice control.",
+        hero_feedback: "Send Feedback",
+        meta_loading: "Syncing with GitHub...",
+        meta_noadmin: "No Administrator privileges required",
+        visual_subtitle: "Gesture Control • VH Ink.",
+        stat_gestures: "Calibrated gestures",
+        stat_cloud: "Cloud video",
+        stat_alexa: "Local network",
+        inst_kicker: "Getting started",
+        inst_title: "Simple 3-step setup",
+        inst_desc: "The installer is clean and runs in user-space without Admin rights. Because this is an ambassador beta build, two standard Windows prompts are expected on first launch.",
+        inst_s1_t: "Download and run the installer",
+        inst_s1_p: "Click the main button above to download directly from GitHub Releases and double-click the <code>.exe</code> file. Pick English or Portuguese and continue.",
+        inst_s2_t: "Allow Windows SmartScreen",
+        inst_s2_p: 'Because this beta build does not yet use a paid commercial certificate, Windows may show <em>"Windows protected your PC"</em>.',
+        inst_s2_note: "Click <strong>More info</strong> and then <strong>Run anyway</strong>.",
+        inst_s3_t: "Allow private network (Alexa)",
+        inst_s3_p: "On first launch, Windows Firewall may ask for local network access so your Alexa Echo can discover Genesis on Wi-Fi.",
+        inst_s3_note: "Check <strong>Private networks</strong> and click <strong>Allow access</strong>.",
+        gest_kicker: "Quick guide",
+        gest_title: "10 gestures calibrated for daily flow",
+        gest_desc: "Every gesture includes an illustrated manual in Portuguese and English built right into the app, plus real-time visual feedback in the Camera Preview.",
+        extra_alexa_t: "Local Alexa voice control",
+        extra_alexa_p: 'Say <em>"Alexa, discover devices"</em> on the same Wi-Fi and control Genesis with zero cloud relay: <strong>"Alexa, turn on Genesis"</strong> or <strong>"Alexa, turn off Genesis"</strong>.',
+        extra_sens_t: "Scroll Sensitivity",
+        extra_sens_p: "Real-time slider on the main screen to tune Closed Fist scroll speed — smoother for reading or faster for long feeds and documents.",
+        extra_key_t: "Instant pause shortcut",
+        extra_key_p: "Jumping into a call or need a quick pause? Press <strong>Ctrl + Alt + P</strong> anytime to pause or resume camera tracking.",
+        tech_kicker: "Technical transparency",
+        tech_title: "Privacy, security & architecture",
+        tech_desc: "Straightforward breakdown for IT Infrastructure, Security, and Developer ambassadors auditing how Genesis runs on Windows 11.",
+        spec1_t: "100% local video processing",
+        spec1_p: "Hand landmark tracking runs locally via MediaPipe on your PC. Zero webcam frames, recordings, or telemetry ever leave your machine.",
+        spec2_t: "Native MSVC build (zero Admin)",
+        spec2_p: "Compiled in <code>--standalone</code> mode using Microsoft's official Visual C++ compiler (MSVC). Installs cleanly to <code>%LOCALAPPDATA%\\Programs\\Genesis</code> with no UAC prompt.",
+        spec3_t: "Clean Windows APIs only",
+        spec3_p: "No global keyboard hooks, no cross-process inspection (<code>OpenProcess</code>), and no cursor hijacking. Global shortcut via <code>RegisterHotKey</code> and actions via <code>SendInput</code>.",
+        spec4_t: "Strict LAN-only Alexa bridge",
+        spec4_p: "Local device emulation over Hue Bridge Gen 2 + mDNS discovery inside your private network, requiring no external cloud skills.",
+        sha_label: "Integrity check (current release SHA-256)",
+        sha_copy: "Copy SHA-256",
+        sha_copied: "Copied!",
+        sha_missing: "Published inside the GitHub Release notes once available.",
+        rel_kicker: "Synced with GitHub",
+        rel_title: "Release history",
+        rel_desc: "Releases below are fetched automatically from the official VH Ink. GitHub Releases tab, always keeping the newest installer at the top.",
+        rel_loading: "Loading release history directly from GitHub...",
+        rel_latest: "Latest",
+        rel_download: "Download installer",
+        rel_empty: "No published releases found in the repository yet. As soon as you publish v1.0.6 on GitHub, it will appear here automatically.",
+        fb_kicker: "Ambassador Program",
+        fb_title: "Spotted a bug or have a suggestion?",
+        fb_desc: "Your feedback takes under 2 minutes and directly shapes the next Genesis release — whether you are a casual user or an IT specialist.",
+        fb_btn: "Open Feedback Form",
+        footer_copy: "Gesture Control • Built by VH Ink. © 2026",
+        dl_prefix: "Download Genesis"
+      }
+    };
+
+    let currentLang = "pt";
+    let cachedReleases = [];
+    let currentSha = "";
+
+    function applyFeedbackLinks() {
+      const hasValidUrl = FEEDBACK_FORM_URL && FEEDBACK_FORM_URL.startsWith("http");
+      ["nav-feedback-btn", "hero-feedback-btn", "section-feedback-btn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (hasValidUrl) {
+          el.href = FEEDBACK_FORM_URL;
+          el.target = "_blank";
+          el.rel = "noopener";
+        } else {
+          el.href = "#feedback";
+          el.removeAttribute("target");
+          el.onclick = (e) => {
+            if (id === "section-feedback-btn") {
+              e.preventDefault();
+              alert(currentLang === "pt"
+                ? "Configure o link do seu Google Forms na variável FEEDBACK_FORM_URL no arquivo index.html."
+                : "Set your Google Forms link in FEEDBACK_FORM_URL inside index.html.");
+            }
+          };
+        }
+      });
+    }
+
+    function renderGestures() {
+      const grid = document.getElementById("gestures-grid");
+      grid.innerHTML = GESTURES[currentLang].map(g => `
+        <div class="card">
+          <div class="gesture-top">
+            <span class="gesture-tag">${g.tag}</span>
+            <span class="gesture-num">#${g.num}</span>
+          </div>
+          <h3>${g.title}</h3>
+          <p>${g.desc}</p>
+          ${g.tip ? `<div class="tip-box">${g.tip}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === "pt" ? "pt-BR" : "en-US";
+      document.getElementById("btn-pt").classList.toggle("active", lang === "pt");
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[lang][key]) el.innerHTML = I18N[lang][key];
+      });
+
+      renderGestures();
+      renderReleases();
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return "";
+      const mb = bytes / (1024 * 1024);
+      return `${mb.toFixed(1)} MB`;
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      return d.toLocaleDateString(currentLang === "pt" ? "pt-BR" : "en-US", {
+        day: "2-digit", month: "short", year: "numeric"
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function simpleMarkdown(md) {
+      if (!md) return "";
+      const lines = escapeHtml(md).split(/\r?\n/);
+      let html = "";
+      let inList = false;
+
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) {
+          if (inList) { html += "</ul>"; inList = false; }
+          continue;
+        }
+        if (/^---+$/.test(line)) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += "<hr />";
+          continue;
+        }
+        if (line.startsWith("### ")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h3>${formatInline(line.slice(4))}</h3>`;
+          continue;
+        }
+        if (line.startsWith("## ")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h2>${formatInline(line.slice(3))}</h2>`;
+          continue;
+        }
+        if (line.startsWith("# ")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h1>${formatInline(line.slice(2))}</h1>`;
+          continue;
+        }
+        if (/^(\*|-)\s+/.test(line)) {
+          if (!inList) { html += "<ul>"; inList = true; }
+          html += `<li>${formatInline(line.replace(/^(\*|-)\s+/, ""))}</li>`;
+          continue;
+        }
+        if (inList) { html += "</ul>"; inList = false; }
+        html += `<p>${formatInline(line)}</p>`;
+      }
+      if (inList) html += "</ul>";
+      return html;
+    }
+
+    function formatInline(text) {
+      return text
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    }
+
+    function extractSha256(body) {
+      if (!body) return "";
+      const match = body.match(/\b[a-fA-F0-9]{64}\b/);
+      return match ? match[0].toUpperCase() : "";
+    }
+
+    function findInstallerAsset(release) {
+      if (!release || !Array.isArray(release.assets)) return null;
+      return release.assets.find(a => a.name.toLowerCase().endsWith(".exe")) || release.assets[0] || null;
+    }
+
+    function renderReleases() {
+      const t = I18N[currentLang];
+      const list = document.getElementById("release-list");
+      const shaEl = document.getElementById("sha-value");
+      const copyBtn = document.getElementById("copy-sha-btn");
+
+      if (!cachedReleases.length) {
+        list.innerHTML = `<div class="release-card"><p style="color:var(--text-muted);">${t.rel_empty}</p></div>`;
+        shaEl.textContent = t.sha_missing;
+        copyBtn.style.display = "none";
+        return;
+      }
+
+      const latest = cachedReleases[0];
+      const latestAsset = findInstallerAsset(latest);
+      const tag = latest.tag_name || "v1.0.6";
+
+      document.getElementById("hero-version-pill").textContent = `${tag} • ${currentLang === "pt" ? "Embaixadores" : "Ambassadors"}`;
+      document.getElementById("main-download-label").textContent = `${t.dl_prefix} (${tag})`;
+
+      const dlBtn = document.getElementById("main-download-btn");
+      if (latestAsset && latestAsset.browser_download_url) {
+        dlBtn.href = latestAsset.browser_download_url;
+        document.getElementById("meta-filename").innerHTML = `<code>${escapeHtml(latestAsset.name)}</code>`;
+        document.getElementById("meta-size").textContent = `${formatBytes(latestAsset.size)} • ${formatDate(latest.published_at)}`;
+      } else {
+        dlBtn.href = latest.html_url;
+        document.getElementById("meta-size").textContent = formatDate(latest.published_at);
+      }
+
+      currentSha = extractSha256(latest.body);
+      if (currentSha) {
+        shaEl.textContent = currentSha;
+        copyBtn.style.display = "inline-flex";
+      } else {
+        shaEl.textContent = t.sha_missing;
+        copyBtn.style.display = "none";
+      }
+
+      list.innerHTML = cachedReleases.map((rel, idx) => {
+        const asset = findInstallerAsset(rel);
+        const dlUrl = asset ? asset.browser_download_url : rel.html_url;
+        const sizeLabel = asset ? ` (${formatBytes(asset.size)})` : "";
+        return `
+          <article class="release-card ${idx === 0 ? "latest" : ""}">
+            <div class="release-header">
+              <div class="release-title-group">
+                <span class="release-tag">${escapeHtml(rel.name || rel.tag_name)}</span>
+                ${idx === 0 ? `<span class="release-badge">${t.rel_latest}</span>` : ""}
+                <span class="release-date">${formatDate(rel.published_at)}</span>
+              </div>
+              <a href="${dlUrl}" class="btn ${idx === 0 ? "btn-primary" : "btn-secondary"} btn-sm" target="_blank" rel="noopener">
+                ${t.rel_download}${sizeLabel}
+              </a>
+            </div>
+            <div class="release-body">${simpleMarkdown(rel.body || "")}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function copySha() {
+      if (!currentSha) return;
+      navigator.clipboard.writeText(currentSha).then(() => {
+        const btn = document.getElementById("copy-sha-btn");
+        btn.textContent = I18N[currentLang].sha_copied;
+        setTimeout(() => { btn.textContent = I18N[currentLang].sha_copy; }, 1800);
+      });
+    }
+
+    async function loadGitHubReleases() {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases`);
+        if (!res.ok) throw new Error("GitHub API error");
+        const data = await res.json();
+        cachedReleases = Array.isArray(data) ? data.filter(r => !r.draft) : [];
+      } catch (err) {
+        cachedReleases = [];
+      }
+      renderReleases();
+    }
+
+    applyFeedbackLinks();
+    renderGestures();
+    loadGitHubReleases();
+  </script>
+</body>
+</html>

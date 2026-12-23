@@ -6,7 +6,7 @@
   <title>Genesis — Controle por Gestos | VH Ink.</title>
   <meta name="description" content="Controle rolagem, janelas em múltiplos monitores e vídeos usando apenas gestos das mãos pela webcam — com processamento 100% local e integração nativa com a Alexa." />
   <link rel="icon" type="image/png" href="logo.png" />
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=JE48daPgie5e9zOVmvtl3_JDLELopkXyu9NYndTgjxyJGmFwAh1wBRkIKpPzZ4AMiGVr2plEE0EwsmCgSIYajGtKqvUL-DWh7BrPbLFxbZE0uZHpwvTOvUl2z_67fN9s7TkSaKupVtfGcPIjLIE5nfiIVmtEHDHANWA5gjaRevdNj0f-7q_HemkfwyaqjtIIHVelvrOD4OgwltKjHpa5Daa8RsXquOSLJrMcLA5HGSLxtQ8_XIgwKuS1uaePU1lM9zmcy00RAnS-ePLmyzoLPoPnQOgL4WDoqcCkdJiYkbqi2WJZwH62WtQh9vWMnsgQ" charset="UTF-8"></script><style>
+  <style>
     :root {
       --bg-deep: #0b0f16;
       --bg-surface: #121824;
@@ -1180,6 +1180,7 @@
       const copyBtn = document.getElementById("copy-sha-btn");
 
       if (!cachedReleases.length) {
+        document.getElementById("meta-size").textContent = "Windows 11 (64-bit)";
         list.innerHTML = `<div class="release-card"><p style="color:var(--text-muted);">${t.rel_empty}</p></div>`;
         shaEl.textContent = t.sha_missing;
         copyBtn.style.display = "none";
